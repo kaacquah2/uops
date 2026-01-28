@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Initial Admin User</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .note {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #78350f;
+            font-size: 14px;
+            border: 1px solid #fcd34d;
+        }
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔐 Create Initial Admin User</h1>
+        
+        <div class="note">
+            <strong>⚠️ Important:</strong> This tool only works when NO admin user exists in the database.
+            Once an admin is created, this function will be disabled.
+        </div>
+
+        <form id="createAdminForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required value="kaacquah2004@gmail.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required value="Acquah@17">
+            </div>
+            
+            <button type="submit" id="submitBtn">Create Admin User</button>
+        </form>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        // Check if we're running in Tauri
+        const isTauri = window.__TAURI__ !== undefined;
+
+        if (!isTauri) {
+            document.getElementById('message').style.display = 'block';
+            document.getElementById('message').className = 'message error';
+            document.getElementById('message').textContent = '❌ This page must be opened within the Tauri application. Please navigate to http://localhost:1420/create-admin.html in your running app.';
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        document.getElementById('createAdminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const message = document.getElementById('message');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+            message.style.display = 'none';
+            
+            try {
+                const result = await window.__TAURI__.invoke('create_initial_admin_user', {
+                    email: email,
+                    password: password
+                });
+                
+                message.style.display = 'block';
+                message.className = 'message success';
+                message.innerHTML = `
+                    ✅ <strong>Admin user created successfully!</strong><br><br>
+                    <strong>User ID:</strong> ${result.id}<br>
+                    <strong>Email:</strong> ${result.email}<br>
+                    <strong>Role:</strong> ${result.role}<br><br>
+                    You can now log in with these credentials.
+                `;
+                
+                // Clear form
+                document.getElementById('createAdminForm').reset();
+                
+            } catch (error) {
+                message.style.display = 'block';
+                message.className = 'message error';
+                message.innerHTML = `❌ <strong>Failed to create admin user:</strong><br>${error}`;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Admin User';
+            }
+        });
+    </script>
+</body>
+</html>

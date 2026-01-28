@@ -1,0 +1,51 @@
+[package]
+name = "uop-platform"
+version = "0.1.0"
+description = "Unified Operations Platform - Enterprise-grade offline-first desktop application"
+authors = ["UOP Team"]
+license = ""
+repository = ""
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.5", features = [ "dialog-confirm", "dialog-ask", "dialog-message", "shell-open"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.35", features = ["full"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite"] }
+argon2 = "0.5"
+rand = "0.8"
+totp-lite = "2.0"
+aes-gcm = "0.10"
+sha2 = "0.10"
+base64 = "0.21"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.6", features = ["v4", "serde"] }
+thiserror = "1.0"
+anyhow = "1.0"
+async-trait = "0.1"
+dirs = "5.0"
+hex = "0.4"
+# Security
+dashmap = "5.5"
+lazy_static = "1.4"
+regex = "1.10"
+subtle = "2.5"
+# Enterprise features
+printpdf = "0.7"
+rust_xlsxwriter = "0.60"
+lettre = "0.11"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "z"
+strip = true
